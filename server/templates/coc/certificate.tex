@@ -1,0 +1,69 @@
+% NirveonX Certificate of Completion
+% Filled in by the ERP (server/src/utils/coc.js): the <<PLACEHOLDERS>> below are
+% replaced with LaTeX-escaped values, then compiled with pdflatex.
+%   <<INTERN_NAME_CAPS>>  e.g. ABDUL RAFAY
+%   <<START_DATE_CAPS>>   e.g. 22 AUGUST 2026
+%   <<END_DATE_CAPS>>     e.g. 22 NOVEMBER 2026
+%   <<ISSUE_DATE_DMY>>    e.g. 06-12-2026
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,margin=0pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{helvet}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{sealpurple}{HTML}{30206F}
+
+% ===== ERP VARIABLES =====
+\newcommand{\RecipientName}{<<INTERN_NAME_CAPS>>}
+\newcommand{\StartDate}{<<START_DATE_CAPS>>}
+\newcommand{\EndDate}{<<END_DATE_CAPS>>}
+\newcommand{\IssueDate}{<<ISSUE_DATE_DMY>>}
+% ========================
+
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay,x=1mm,y=-1mm]
+  % Page reference: A4 landscape, 297 x 210 mm. Origin is top-left.
+  % Corner geometric decorations (recreated as vector shapes).
+  \foreach \x/\y/\s in {292/4/17,306/19/20,292/40/13,-5/192/18,5/208/19,25/207/13} {
+    \fill[black] (\x,\y) -- ++(\s*0.55,-\s*0.95) -- ++(\s*0.95,\s*0.15) -- ++(-\s*0.1,\s*0.95) -- cycle;
+    \fill[gray!25] (\x+\s*0.7,\y+\s*0.2) -- ++(\s*0.45,-\s*0.75) -- ++(\s*0.8,\s*0.15) -- ++(-\s*0.1,\s*0.75) -- cycle;
+  }
+  \fill[black] (0,110) -- (3.5,117) -- (0,124) -- cycle;
+
+  % Fixed brand marks.
+  \node[anchor=north west,inner sep=0] at (20,15) {\includegraphics[width=66mm]{asset-2.png}};
+  \node[anchor=north east,inner sep=0] at (270,14) {\includegraphics[width=36mm]{asset-4.png}};
+  \node[anchor=north west,font=\fontsize{8}{9}\selectfont\sffamily] at (29,45) {CIN: U62099TS2025PTC200126};
+
+  % Main heading.
+  \node[align=center,font=\fontfamily{phv}\fontseries{b}\selectfont\fontsize{27}{30}\selectfont] at (148.5,59)
+    {\underline{CERTIFICATE}\\[3mm]\underline{OF COMPLETION}};
+
+  % Certificate text. The role and company wording are intentionally fixed.
+  \node[align=center,font=\fontsize{12}{15}\selectfont] at (148.5,94)
+    {This is to Certify That\\[1.5mm]
+     {\bfseries\underline{\RecipientName}}\\[1.5mm]
+     has successfully completed as an {\bfseries\underline{Founders Office Intern}}\\[1.5mm]
+     at NirveonX Omnicare Pvt. Ltd.\\[1.5mm]
+     from {\bfseries\underline{\StartDate}} to {\bfseries\underline{\EndDate}}.};
+
+  % Signatures, central company seal, and printed signatory details.
+  \node[inner sep=0] at (69,157) {\includegraphics[width=47mm,height=23mm,keepaspectratio]{asset-1.png}};
+  \node[inner sep=0] at (228,157) {\includegraphics[width=48mm,height=22mm,keepaspectratio]{ayush_signature.png}};
+  \node[inner sep=0] at (148.5,157) {\includegraphics[width=40mm]{asset-3.png}};
+
+  \node[align=center,font=\bfseries\fontsize{11}{13}\selectfont] at (69,174)
+    {Anirudh Vadrevu\\[-0.5mm]{\normalfont\fontsize{9}{11}\selectfont CEO}};
+  \node[align=center,font=\bfseries\fontsize{11}{13}\selectfont] at (228,174)
+    {Ayush Kumar Sahoo\\[-0.5mm]{\normalfont\fontsize{9}{11}\selectfont Co-Founder \& CMO}};
+
+  % Variable issue date.
+  \node[font=\fontfamily{phv}\fontseries{b}\selectfont\fontsize{12}{14}\selectfont] at (148.5,202)
+    {DATE OF ISSUE : \IssueDate};
+\end{tikzpicture}
+\null
+\end{document}
