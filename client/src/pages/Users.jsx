@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Layout from "../components/Layout";
 import Modal from "../components/Modal";
 import Avatar from "../components/Avatar";
@@ -44,16 +44,116 @@ function readFileAsBase64(file) {
   });
 }
 
-function EndDateCell({ u }) {
-  if (!isIntern(u)) return <span className="text-slate-300">—</span>;
+function daysBetween(fromStr, toStr) {
+  return Math.round((Date.parse(`${toStr}T00:00:00Z`) - Date.parse(`${fromStr}T00:00:00Z`)) / 86400000);
+}
+
+// ── Icons (inline, 16px, stroke) ────────────────────────────────────────────
+const ICONS = {
+  edit: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z",
+  more: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
+  check: "M20 6 9 17l-5-5",
+  extend: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 14v4M10 16h4",
+  terminate: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 8l5 5M22 8l-5 5",
+  block: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM4.9 4.9l14.2 14.2",
+  unblock: "M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5z",
+  trash: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6",
+};
+
+function Icon({ name, className = "w-4 h-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+// "⋯" menu. Rendered with fixed positioning so the table's horizontal scroll
+// container doesn't clip it; closes on outside click, Escape or scroll.
+function RowMenu({ items }) {
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!pos) return undefined;
+    const close = (e) => {
+      if (e.type === "keydown" && e.key !== "Escape") return;
+      if (e.type === "mousedown" && (menuRef.current?.contains(e.target) || btnRef.current?.contains(e.target))) return;
+      setPos(null);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos]);
+
+  if (!items.length) return <span className="w-8" />;
+
+  function toggle() {
+    if (pos) return setPos(null);
+    const r = btnRef.current.getBoundingClientRect();
+    const menuHeight = items.length * 36 + 12;
+    const openUp = r.bottom + menuHeight > window.innerHeight - 8;
+    setPos({ right: window.innerWidth - r.right, top: openUp ? r.top - menuHeight - 4 : r.bottom + 4 });
+  }
+
+  return (
+    <>
+      <button ref={btnRef} type="button" onClick={toggle} aria-label="More actions" aria-haspopup="menu" aria-expanded={!!pos}
+        className={`inline-flex items-center justify-center w-8 h-8 rounded-md transition-colors ${pos ? "bg-slate-100 text-ink" : "text-slate-500 hover:bg-slate-100 hover:text-ink"}`}>
+        <Icon name="more" />
+      </button>
+      {pos && (
+        <div ref={menuRef} role="menu" style={{ position: "fixed", top: pos.top, right: pos.right }}
+          className="z-50 min-w-[176px] rounded-lg border border-slate-200 bg-white py-1.5 shadow-lg">
+          {items.map((it, i) => (
+            <div key={it.label}>
+              {it.separatorBefore && i > 0 && <div className="my-1 border-t border-slate-100" />}
+              <button type="button" role="menuitem" onClick={() => { setPos(null); it.onClick(); }}
+                className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm text-left transition-colors ${it.danger ? "text-red-600 hover:bg-red-50" : "text-slate-700 hover:bg-slate-50"}`}>
+                <Icon name={it.icon} className="w-4 h-4 shrink-0 opacity-80" />
+                {it.label}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+// One column for both dates: "11 Sept 2026 → 10 Dec 2026" plus a status line
+// for interns; just the start date for everyone else.
+function DatesCell({ u }) {
+  const start = fmtDate(u.joinedDate);
+  if (!isIntern(u)) {
+    return start ? <span className="text-slate-600">Joined {start}</span> : <span className="text-slate-300">—</span>;
+  }
   const end = endDateOf(u);
   const status = u.internshipStatus || "active";
+  if (!end) return <span className="text-slate-600">{start || "—"} <span className="text-slate-300">→ not set</span></span>;
+  let sub = null;
+  if (status === "ended") sub = <span className="badge bg-emerald-50 text-emerald-700">Completed</span>;
+  else if (status === "terminated") sub = <span className="badge bg-red-50 text-red-700">Terminated</span>;
+  else if (!u.isBlocked) {
+    const left = daysBetween(todayStr(), end);
+    if (left < 0) sub = <span className="badge bg-amber-50 text-amber-700">{-left} day{left === -1 ? "" : "s"} overdue</span>;
+    else if (left === 0) sub = <span className="badge bg-amber-50 text-amber-700">Ends today</span>;
+    else sub = <span className="text-xs text-slate-400">in {left} day{left === 1 ? "" : "s"}</span>;
+  }
   return (
-    <div className="flex items-center gap-2">
-      <span>{fmtDate(end) || <span className="text-slate-300">Not set</span>}</span>
-      {status === "active" && isPastEnd(u) && <span className="text-[10px] font-semibold uppercase rounded bg-amber-100 text-amber-700 px-1.5 py-0.5">Due</span>}
-      {status === "ended" && <span className="text-[10px] font-semibold uppercase rounded bg-emerald-100 text-emerald-700 px-1.5 py-0.5">Completed</span>}
-      {status === "terminated" && <span className="text-[10px] font-semibold uppercase rounded bg-red-100 text-red-700 px-1.5 py-0.5">Terminated</span>}
+    <div className="flex flex-col items-start gap-1">
+      <span className="text-slate-700">
+        {start || "—"} <span className="text-slate-300">→</span> {fmtDate(end)}
+      </span>
+      {sub}
     </div>
   );
 }
@@ -78,6 +178,14 @@ export default function Users() {
 
   const activeUsers = users.filter((u) => !u.isBlocked);
   const blockedUsers = users.filter((u) => u.isBlocked);
+
+  // Mirrors the server's COC role: the user's Title, else "<Department> Intern".
+  function cocRole(u) {
+    const title = (u.title || "").trim();
+    if (title) return title;
+    const dept = depts.find((d) => d.key === u.deptKey);
+    return dept ? `${dept.name} Intern` : "Intern";
+  }
 
   function load() {
     api.get("/users").then((res) => setUsers(res.data));
@@ -223,64 +331,89 @@ export default function Users() {
     }
   }
 
+  // Actions per row:
+  //  - intern past their end date: End internship, Extend, Edit, ⋯ Delete
+  //    (no Terminate/Block - the internship is over, it gets ended instead)
+  //  - active intern: Edit, ⋯ Terminate, Block, Delete
+  //  - everyone else: Edit, ⋯ Block, Delete;  blocked rows: Edit, ⋯ Unblock, Delete
   function renderActions(u, blocked) {
     const self = u._id === me._id;
+    const due = !blocked && isPastEnd(u);
+    const menu = [];
+    if (!blocked && !due && isActiveIntern(u) && !self) {
+      menu.push({ label: "Terminate internship", icon: "terminate", danger: true, onClick: () => handleTerminate(u) });
+    }
+    if (blocked) menu.push({ label: "Unblock", icon: "unblock", onClick: () => toggleBlock(u) });
+    else if (!due && !self) menu.push({ label: "Block access", icon: "block", onClick: () => toggleBlock(u) });
+    if (!self) menu.push({ label: "Delete user", icon: "trash", danger: true, separatorBefore: true, onClick: () => handleDelete(u) });
+
     return (
-      <div className="flex justify-end gap-2 flex-wrap">
-        <button className="text-brand-600 hover:underline text-xs" onClick={() => openEdit(u)}>Edit</button>
-        {!blocked && isPastEnd(u) && (
+      <div className="flex items-center justify-end gap-1.5">
+        {due && (
           <>
-            <button className="text-emerald-700 hover:underline text-xs font-medium" onClick={() => openEnd(u)}>End internship</button>
-            <button className="text-brand-600 hover:underline text-xs" onClick={() => openExtend(u)}>Extend</button>
+            <button type="button" onClick={() => openEnd(u)}
+              className="inline-flex items-center gap-1.5 h-8 rounded-md bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700 transition-colors">
+              <Icon name="check" className="w-3.5 h-3.5" /> End internship
+            </button>
+            <button type="button" onClick={() => openExtend(u)}
+              className="inline-flex items-center gap-1.5 h-8 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+              <Icon name="extend" className="w-3.5 h-3.5" /> Extend
+            </button>
           </>
         )}
-        {!blocked && isActiveIntern(u) && !self && (
-          <button className="text-red-600 hover:underline text-xs" onClick={() => handleTerminate(u)}>Terminate</button>
-        )}
-        {blocked ? (
-          <button className="text-xs hover:underline text-emerald-600" onClick={() => toggleBlock(u)}>Unblock</button>
-        ) : (
-          <button className="text-xs hover:underline text-amber-600" onClick={() => toggleBlock(u)} disabled={self}>Block</button>
-        )}
-        <button className="text-red-600 hover:underline text-xs" onClick={() => handleDelete(u)} disabled={self}>Delete</button>
+        <button type="button" onClick={() => openEdit(u)} aria-label={`Edit ${u.name}`} title="Edit"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:bg-slate-100 hover:text-ink transition-colors">
+          <Icon name="edit" />
+        </button>
+        <RowMenu items={menu} />
       </div>
     );
   }
 
+  const ROLE_LABELS = { staff: "Staff", teamlead: "Team Lead", hr: "HR", lead: "Leadership", superadmin: "Super Admin" };
+  const TYPE_LABELS = { fulltime: "Full-time", intern: "Intern", contractor: "Contractor" };
+  const deptName = (key) => depts.find((d) => d.key === key)?.name || key;
+
   function renderTable(list, blocked) {
     return (
       <div className="card overflow-x-auto">
-        <table className="w-full text-sm min-w-[860px]">
-          <thead className="bg-slate-50 text-slate-500 text-xs">
-            <tr>
-              <th className="text-left px-4 py-2 font-medium">Name</th>
-              <th className="text-left px-4 py-2 font-medium">Username</th>
-              <th className="text-left px-4 py-2 font-medium">Role</th>
-              <th className="text-left px-4 py-2 font-medium">Department</th>
-              <th className="text-left px-4 py-2 font-medium">Start date</th>
-              <th className="text-left px-4 py-2 font-medium">End date</th>
-              <th className="text-right px-4 py-2 font-medium">Actions</th>
+        <table className="w-full text-sm min-w-[760px]">
+          <thead>
+            <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-400">
+              <th className="text-left px-4 py-3 font-medium">Name</th>
+              <th className="text-left px-3 py-3 font-medium">Role</th>
+              <th className="text-left px-3 py-3 font-medium">Department</th>
+              <th className="text-left px-3 py-3 font-medium">Start → end date</th>
+              <th className="text-right pl-3 pr-4 py-3 font-medium"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
             {list.map((u) => (
-              <tr key={u._id} className={`border-t border-slate-100 ${blocked ? "opacity-70" : ""}`}>
-                <td className="px-4 py-2">
-                  <div className="flex items-center gap-2">
-                    <Avatar user={u} size={7} />
-                    <span>{u.name}</span>
+              <tr key={u._id} className={`border-t border-slate-100 align-middle transition-colors hover:bg-slate-50/60 ${blocked ? "text-slate-500" : ""}`}>
+                <td className="px-4 py-3 max-w-[210px]">
+                  <div className="flex items-center gap-3">
+                    <Avatar user={u} size={8} />
+                    <div className="min-w-0">
+                      <div className="font-medium text-ink truncate">{u.name}</div>
+                      <div className="text-xs text-slate-400 truncate">@{u.username}{u.title ? ` · ${u.title}` : ""}</div>
+                    </div>
                   </div>
                 </td>
-                <td className="px-4 py-2 text-slate-500">{u.username}</td>
-                <td className="px-4 py-2 capitalize">{u.role}</td>
-                <td className="px-4 py-2">{u.deptKey}</td>
-                <td className="px-4 py-2 whitespace-nowrap">{fmtDate(u.joinedDate) || <span className="text-slate-300">—</span>}</td>
-                <td className="px-4 py-2 whitespace-nowrap"><EndDateCell u={u} /></td>
-                <td className="px-4 py-2">{renderActions(u, blocked)}</td>
+                <td className="px-3 py-3">
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="text-slate-700 whitespace-nowrap">{ROLE_LABELS[u.role] || u.role}</span>
+                    {u.employmentType && u.employmentType !== "fulltime" && (
+                      <span className="badge bg-brand-50 text-brand-700">{TYPE_LABELS[u.employmentType]}</span>
+                    )}
+                  </div>
+                </td>
+                <td className="px-3 py-3 text-slate-600">{deptName(u.deptKey)}</td>
+                <td className="px-3 py-3 whitespace-nowrap"><DatesCell u={u} /></td>
+                <td className="pl-3 pr-4 py-3 whitespace-nowrap w-px">{renderActions(u, blocked)}</td>
               </tr>
             ))}
             {list.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-400">No active employees</td></tr>
+              <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-400">No active employees</td></tr>
             )}
           </tbody>
         </table>
@@ -426,7 +559,10 @@ export default function Users() {
                 onChange={(e) => setEndOpts({ ...endOpts, issueCoc: e.target.checked })} />
               <span>
                 <b>Issue COC</b>
-                <span className="block text-xs text-slate-500">Certificate of Completion, generated automatically.</span>
+                <span className="block text-xs text-slate-500">
+                  Certificate of Completion, generated automatically. Role on it: <b>{cocRole(endFor)}</b>
+                  {!(endFor.title || "").trim() && " (set a Title on the user to change it)"}
+                </span>
               </span>
             </label>
 
