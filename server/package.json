@@ -8,6 +8,7 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "seed": "node seed.js",
+    "setup:latex": "sh scripts/install-latex.sh",
     "seed:master-tickets": "node scripts/seedMasterAppTickets.js",
     "seed:webapp-ticket": "node scripts/seedWebAppTicket.js"
   },

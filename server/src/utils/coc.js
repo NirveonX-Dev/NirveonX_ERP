@@ -1,14 +1,14 @@
 // Certificate of Completion (COC) generator: fills a LaTeX template with the
 // intern's details and compiles it to a PDF.
 //
-// Template: server/templates/coc/coc.tex (plus any images/fonts it uses, in the
-// same folder). Placeholders look like <<INTERN_NAME>>; see VARIABLES below.
-// Values are LaTeX-escaped before they are inserted.
+// Template: server/templates/coc/certificate.tex plus the logo, signature and
+// seal images beside it. Placeholders look like <<INTERN_NAME_CAPS>>; see
+// variablesFor(). Values are LaTeX-escaped before they are inserted.
 //
-// Compiling: uses a local `pdflatex` when the server has one (e.g. a Docker
-// image with TeX Live). Otherwise it falls back to the free texlive.net
-// compile service, which only accepts text files - so a template with image
-// files needs local pdflatex. Force one with LATEX_ENGINE=local|remote.
+// Compiling: uses pdflatex from the TinyTeX that `npm run setup:latex`
+// installs (Render build command), or one on the PATH. Without it, falls back
+// to the free texlive.net service, which only accepts text files - so it can't
+// build this template (it has images). Force one with LATEX_ENGINE=local|remote.
 
 const fs = require("fs");
 const os = require("os");
@@ -17,8 +17,12 @@ const { execFile } = require("child_process");
 const { formatLong, today } = require("./dates");
 
 const TEMPLATE_DIR = path.join(__dirname, "..", "..", "templates", "coc");
-const MAIN_FILE = "coc.tex";
+const MAIN_FILE = "certificate.tex";
 const REMOTE_URL = "https://texlive.net/cgi-bin/latexcgi";
+// TinyTeX installed by `npm run setup:latex` (scripts/install-latex.sh); falls
+// back to a pdflatex on the PATH. LATEX_BIN overrides both.
+const BUNDLED_PDFLATEX = path.join(__dirname, "..", "..", ".tinytex", ".TinyTeX", "bin", "x86_64-linux", "pdflatex");
+const PDFLATEX = process.env.LATEX_BIN || (fs.existsSync(BUNDLED_PDFLATEX) ? BUNDLED_PDFLATEX : "pdflatex");
 
 const DEPT_NAMES = {
   appdev: "App Development", webdev: "Web Development", devops: "DevOps", growth: "Growth",
@@ -33,15 +37,27 @@ function latexEscape(value) {
     .replace(/\^/g, "\\textasciicircum{}");
 }
 
+// "2026-12-06" -> "06-12-2026"
+function dmy(dateStr) {
+  const [y, m, d] = String(dateStr || "").split("-");
+  return y && m && d ? `${d}-${m}-${y}` : "";
+}
+
 function variablesFor(user) {
+  const start = formatLong(user.joinedDate);
+  const end = formatLong(user.internshipEndDate);
   return {
     INTERN_NAME: user.name,
+    INTERN_NAME_CAPS: String(user.name || "").toUpperCase(),
     ROLE: user.title || "Intern",
     DEPARTMENT: DEPT_NAMES[user.deptKey] || user.deptKey || "",
     EMPLOYEE_ID: user.employeeId || "",
-    START_DATE: formatLong(user.joinedDate),
-    END_DATE: formatLong(user.internshipEndDate),
+    START_DATE: start,
+    END_DATE: end,
+    START_DATE_CAPS: start.toUpperCase(),
+    END_DATE_CAPS: end.toUpperCase(),
     ISSUE_DATE: formatLong(today()),
+    ISSUE_DATE_DMY: dmy(today()),
   };
 }
 
@@ -51,7 +67,7 @@ function fillTemplate(tex, vars) {
 
 function hasLocalPdflatex() {
   return new Promise((resolve) => {
-    execFile("pdflatex", ["--version"], { timeout: 5000 }, (err) => resolve(!err));
+    execFile(PDFLATEX, ["--version"], { timeout: 5000 }, (err) => resolve(!err));
   });
 }
 
@@ -61,7 +77,7 @@ async function compileLocal(files) {
     for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), content);
     await new Promise((resolve, reject) => {
       execFile(
-        "pdflatex",
+        PDFLATEX,
         ["-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", MAIN_FILE],
         { cwd: dir, timeout: 60000 },
         (err, stdout) => (err ? reject(new Error(`pdflatex failed: ${stdout.split("\n").filter((l) => l.startsWith("!")).join(" ") || err.message}`)) : resolve())
