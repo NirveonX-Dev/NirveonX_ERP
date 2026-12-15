@@ -19,7 +19,18 @@ const UserSchema = new Schema({
   avatarColor: { type: String, default: "#4338CA" },
   employmentType: { type: String, enum: ["fulltime", "intern", "contractor"], default: "fulltime" },
   joinedDate: { type: String, default: () => new Date().toISOString().slice(0, 10) },
-  internshipEndDate: { type: String, default: null },
+  internshipEndDate: { type: String, default: null }, // "YYYY-MM-DD"; defaults to start + 90 days for interns
+  // Intern lifecycle: active -> ended (completed) | terminated. Ending or
+  // terminating also sets isBlocked, so the person loses ERP access.
+  internshipStatus: { type: String, enum: ["active", "ended", "terminated"], default: "active" },
+  internshipEndedAt: { type: Date, default: null },
+  terminatedAt: { type: Date, default: null },
+  offboarding: {
+    cocIssued: { type: Boolean, default: false },
+    lorIssued: { type: Boolean, default: false },
+    mailedTo: { type: [String], default: undefined },
+    mailedAt: { type: Date, default: null },
+  },
   isBlocked: { type: Boolean, default: false },
   // Intern profile extension fields
   internProfile: {

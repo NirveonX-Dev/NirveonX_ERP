@@ -42,6 +42,9 @@ app.use("/api/public", cors(), express.json(), publicRoutes);
 app.post("/api/alerts/ingest", cors(), express.json({ limit: "64kb" }), alertIngest);
 
 app.use(cors({ origin: allowedOrigins, credentials: true }));
+// Ending an internship can carry the LOR PDF (base64), so that one route gets a
+// bigger body limit; the 2mb parser below then skips the already-parsed body.
+app.post("/api/users/:id/end", express.json({ limit: "12mb" }));
 app.use(express.json({ limit: "2mb" }));
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
