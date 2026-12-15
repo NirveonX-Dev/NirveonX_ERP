@@ -41,7 +41,7 @@
 
   % Main heading.
   \node[align=center,font=\fontfamily{phv}\fontseries{b}\selectfont\fontsize{27}{30}\selectfont] at (148.5,59)
-    {\underline{CERTIFICATE}\\[3mm]\underline{OF COMPLETION}};
+    {{\underline{CERTIFICATE}}\\[3mm]{\underline{OF COMPLETION}}};% braces: a bare \underline breaks TikZ node parsing
 
   % Certificate text. The role and company wording are intentionally fixed.
   \node[align=center,font=\fontsize{12}{15}\selectfont] at (148.5,94)
