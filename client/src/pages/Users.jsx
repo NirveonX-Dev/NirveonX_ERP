@@ -79,6 +79,14 @@ export default function Users() {
   const activeUsers = users.filter((u) => !u.isBlocked);
   const blockedUsers = users.filter((u) => u.isBlocked);
 
+  // Mirrors the server's COC role: the user's Title, else "<Department> Intern".
+  function cocRole(u) {
+    const title = (u.title || "").trim();
+    if (title) return title;
+    const dept = depts.find((d) => d.key === u.deptKey);
+    return dept ? `${dept.name} Intern` : "Intern";
+  }
+
   function load() {
     api.get("/users").then((res) => setUsers(res.data));
   }
@@ -426,7 +434,10 @@ export default function Users() {
                 onChange={(e) => setEndOpts({ ...endOpts, issueCoc: e.target.checked })} />
               <span>
                 <b>Issue COC</b>
-                <span className="block text-xs text-slate-500">Certificate of Completion, generated automatically.</span>
+                <span className="block text-xs text-slate-500">
+                  Certificate of Completion, generated automatically. Role on it: <b>{cocRole(endFor)}</b>
+                  {!(endFor.title || "").trim() && " (set a Title on the user to change it)"}
+                </span>
               </span>
             </label>
 

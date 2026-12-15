@@ -5,6 +5,7 @@
 %   <<START_DATE_CAPS>>   e.g. 22 AUGUST 2026
 %   <<END_DATE_CAPS>>     e.g. 22 NOVEMBER 2026
 %   <<ISSUE_DATE_DMY>>    e.g. 06-12-2026
+%   <<ROLE>>              the intern's Title in the ERP, else "<Department> Intern"
 \documentclass[10pt]{article}
 \usepackage[a4paper,landscape,margin=0pt]{geometry}
 \usepackage[T1]{fontenc}
@@ -47,7 +48,7 @@
   \node[align=center,font=\fontsize{12}{15}\selectfont] at (148.5,94)
     {This is to Certify That\\[1.5mm]
      {\bfseries\underline{\RecipientName}}\\[1.5mm]
-     has successfully completed as an {\bfseries\underline{Founders Office Intern}}\\[1.5mm]
+     has successfully completed as <<ROLE_ARTICLE>> {\bfseries\underline{<<ROLE>>}}\\[1.5mm]
      at NirveonX Omnicare Pvt. Ltd.\\[1.5mm]
      from {\bfseries\underline{\StartDate}} to {\bfseries\underline{\EndDate}}.};
 

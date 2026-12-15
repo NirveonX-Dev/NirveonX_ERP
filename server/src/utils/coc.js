@@ -26,7 +26,7 @@ const PDFLATEX = process.env.LATEX_BIN || (fs.existsSync(BUNDLED_PDFLATEX) ? BUN
 
 const DEPT_NAMES = {
   appdev: "App Development", webdev: "Web Development", devops: "DevOps", growth: "Growth",
-  research: "Research", hr: "Human Resources", leadership: "Leadership",
+  research: "Research", hr: "HR", leadership: "Leadership", // same names as routes/departments.js
 };
 
 function latexEscape(value) {
@@ -43,13 +43,30 @@ function dmy(dateStr) {
   return y && m && d ? `${d}-${m}-${y}` : "";
 }
 
+// The role printed on the COC: the intern's Title, else "<Department> Intern".
+function cocRole(user) {
+  const title = String(user.title || "").trim();
+  if (title) return title;
+  const dept = DEPT_NAMES[user.deptKey];
+  return dept ? `${dept} Intern` : "Intern";
+}
+
+// "a" or "an" by sound: "an App ...", "a Full Stack ...", "an HR Intern".
+function indefiniteArticle(phrase) {
+  const word = String(phrase || "").trim().split(/\s+/)[0] || "";
+  const isAcronym = word.length > 1 && word === word.toUpperCase() && /^[A-Z]/.test(word);
+  if (isAcronym) return /^[AEFHILMNORSX]/.test(word) ? "an" : "a";
+  return /^[aeiou]/i.test(word) ? "an" : "a";
+}
+
 function variablesFor(user) {
   const start = formatLong(user.joinedDate);
   const end = formatLong(user.internshipEndDate);
   return {
     INTERN_NAME: user.name,
     INTERN_NAME_CAPS: String(user.name || "").toUpperCase(),
-    ROLE: user.title || "Intern",
+    ROLE: cocRole(user),
+    ROLE_ARTICLE: indefiniteArticle(cocRole(user)),
     DEPARTMENT: DEPT_NAMES[user.deptKey] || user.deptKey || "",
     EMPLOYEE_ID: user.employeeId || "",
     START_DATE: start,
@@ -132,4 +149,4 @@ function certificateFileName(name, type) {
   return `${clean || "Intern"}_${type}.pdf`;
 }
 
-module.exports = { generateCoc, certificateFileName, fillTemplate, latexEscape, variablesFor };
+module.exports = { generateCoc, certificateFileName, fillTemplate, latexEscape, variablesFor, cocRole };
