@@ -5,7 +5,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/android-app]
+    branches: [main, feat/android-ui]
     paths: ["client/**", ".github/workflows/android.yml"]
 
 jobs:

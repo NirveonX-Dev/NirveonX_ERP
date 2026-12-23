@@ -1,3 +1,4 @@
+import { useBackHandler } from "../lib/back";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import Markdown from "./Markdown";
@@ -16,6 +17,7 @@ const PRIORITY_BADGE = {
 // kanban and the Master Board. `canAssign` (superadmin) shows the assignee
 // picker; everyone can tag a teammate about the ticket (posts a DM).
 export default function TaskDetailPanel({ task, users = [], onClose, onChange }) {
+  useBackHandler(true, onClose);
   // Team leads and above (teamlead/lead/hr/superadmin) can (re)assign from here.
   const { canReview: canAssign } = useAuth();
   const [tagMsg, setTagMsg] = useState("");

@@ -52,7 +52,7 @@ export default function AppAlerts() {
 
   return (
     <Layout title="App Alerts">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap gap-2 items-center justify-between mb-4">
         <div className="flex gap-1 bg-slate-100 rounded-lg p-1">
           {FILTERS.map((f) => (
             <button

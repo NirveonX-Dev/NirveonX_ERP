@@ -5,12 +5,21 @@
 @layer base {
   body {
     @apply bg-paper text-ink font-sans antialiased;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  /* Phones zoom into any field with text under 16px. */
+  @media (max-width: 1023px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 lg:py-2 text-sm font-medium transition active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-primary {
     @apply btn bg-brand-600 text-white hover:bg-brand-700;
@@ -22,10 +31,59 @@
     @apply btn bg-red-50 text-red-600 border border-red-200 hover:bg-red-100;
   }
   .input {
-    @apply w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400;
+    @apply w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 lg:py-2 text-sm outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400;
   }
   .card {
-    @apply bg-white rounded-xl border border-slate-200 shadow-sm;
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-sm;
+  }
+  @media (max-width: 639px) {
+    main table,
+    main table tbody,
+    main table tr,
+    main table td {
+      display: block;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    main table thead {
+      display: none;
+    }
+    main table tr {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.5rem 0;
+    }
+    main table tr:last-child {
+      border-bottom: 0;
+    }
+    main table td {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 0.75rem;
+      padding: 0.3rem 1rem !important;
+      text-align: right !important;
+      white-space: normal !important;
+      max-width: none !important;
+      overflow-wrap: anywhere;
+    }
+    /* Long names truncate inside the card instead of running past its edge. */
+    main table td > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    main table td:empty {
+      display: none;
+    }
+    main table td[data-label]:not([data-label=""])::before {
+      content: attr(data-label);
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-align: left;
+    }
+  }
+  .exit-toast {
+    @apply fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] whitespace-nowrap rounded-full bg-ink/90 text-white text-sm px-4 py-2 shadow-lg;
   }
   .label {
     @apply block text-xs font-medium text-slate-500 mb-1;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import Avatar from "../components/Avatar";
+import Icon from "../components/Icon";
 import api from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -12,15 +13,31 @@ const DEPT_LABELS = {
   growth: "Growth",
   research: "Research",
   hr: "HR",
+  leadership: "Leadership",
 };
 
-function KpiCard({ label, value }) {
+function KpiCard({ label, value, to, icon }) {
   return (
-    <div className="card p-4">
-      <div className="text-xs text-slate-500">{label}</div>
-      <div className="text-2xl font-bold text-ink mt-1">{value}</div>
-    </div>
+    <Link to={to} className="card p-4 flex items-start justify-between gap-2 active:scale-[0.98] transition">
+      <span className="min-w-0">
+        <span className="block text-xs text-slate-500">{label}</span>
+        <span className="block text-2xl font-bold text-ink mt-1">{value}</span>
+      </span>
+      <span className="shrink-0 rounded-xl bg-brand-50 text-brand-600 p-2"><Icon name={icon} className="w-4 h-4" /></span>
+    </Link>
   );
+}
+
+const SHORTCUTS = [
+  { to: "/reports", label: "Daily report", icon: "report" },
+  { to: "/leaves", label: "Apply leave", icon: "leave" },
+  { to: "/chat", label: "Team chat", icon: "chat" },
+  { to: "/esupport", label: "Get help", icon: "help" },
+];
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
 function SectionHeader({ title, linkTo, linkLabel }) {
@@ -49,7 +66,21 @@ export default function Dashboard() {
   }, [user, canReview]);
 
   return (
-    <Layout title={`Welcome, ${user?.name?.split(" ")[0]}`}>
+    <Layout title="Home">
+      <div className="mb-4 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-500 text-white p-5 shadow-sm">
+        <div className="text-sm text-white/80">
+          {new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}
+        </div>
+        <div className="text-xl font-bold mt-0.5">{greeting()}, {user?.name?.split(" ")[0]}</div>
+        <div className="grid grid-cols-4 gap-2 mt-4">
+          {SHORTCUTS.map((s) => (
+            <Link key={s.to} to={s.to} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/15 py-3 px-1 text-center text-[11px] leading-tight font-medium active:bg-white/30">
+              <Icon name={s.icon} />
+              {s.label}
+            </Link>
+          ))}
+        </div>
+      </div>
       {interns.length > 0 && (
         <div className="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-3">
           <strong>{interns.length}</strong> internship{interns.length > 1 ? "s" : ""} ending within 3 days:{" "}
@@ -63,9 +94,12 @@ export default function Dashboard() {
           <div className="divide-y divide-slate-100">
             {myTickets.slice(0, 5).map((t) => (
               <Link key={t._id} to="/tasks" className="py-2.5 flex items-center gap-3 text-sm hover:bg-slate-50 -mx-1 px-1 rounded">
-                <span className="text-[11px] font-mono text-slate-400 shrink-0 w-12">{t.ticketKey}</span>
-                <span className="flex-1 min-w-0 truncate">{t.title}</span>
-                {t.dueDate && <span className="text-xs text-slate-400 shrink-0">{t.dueDate}</span>}
+                <span className="flex-1 min-w-0">
+                  <span className="block truncate">{t.title}</span>
+                  <span className="block text-[11px] font-mono text-slate-400">
+                    {t.ticketKey}{t.dueDate && ` · due ${t.dueDate}`}
+                  </span>
+                </span>
                 <span className={`badge shrink-0 ${t.priority === "high" ? "bg-red-50 text-red-700" : t.priority === "medium" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
                   {t.status}
                 </span>
@@ -77,24 +111,24 @@ export default function Dashboard() {
           )}
         </div>
       )}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        <KpiCard label="Total employees" value={summary?.totalEmployees ?? "..."} />
-        <KpiCard label="Active interns" value={summary?.activeInterns ?? "..."} />
-        <KpiCard label="Pending approvals" value={summary?.pendingApprovals ?? "..."} />
-        <KpiCard label="Open tickets" value={summary?.openTickets ?? "..."} />
-        <KpiCard label="My open tasks" value={summary?.myOpenTasks ?? "..."} />
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1">
+        <KpiCard icon="users" to={["hr", "lead", "superadmin"].includes(user?.role) ? "/users" : "/chat"} label="Total employees" value={summary?.totalEmployees ?? "..."} />
+        <KpiCard icon="star" to="/leaderboard" label="Active interns" value={summary?.activeInterns ?? "..."} />
+        <KpiCard icon="check" to={canReview ? "/approvals" : "/leaves"} label="Pending approvals" value={summary?.pendingApprovals ?? "..."} />
+        <KpiCard icon="help" to="/esupport" label="Open tickets" value={summary?.openTickets ?? "..."} />
+        <KpiCard icon="tasks" to="/tasks" label="My open tasks" value={summary?.myOpenTasks ?? "..."} />
       </div>
 
       {!canReview && (
         <div className="mt-8 text-sm text-slate-500">
-          Use the sidebar to jump into tasks, leaves, chat, and the rest of the ERP.
+          Use the menu to reach everything else in the ERP.
         </div>
       )}
 
       {overview && (
         <div className="mt-8 space-y-6">
           {(overview.topLeader || overview.allTimeLeader) && (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {overview.topLeader && (
                 <div className="card p-4">
                   <SectionHeader title="This week's leader" linkTo="/leaderboard" linkLabel="Full leaderboard" />
@@ -121,7 +155,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          <div className={canReview ? "grid lg:grid-cols-2 gap-6" : ""}>
+          <div className={canReview ? "grid grid-cols-1 lg:grid-cols-2 gap-6" : ""}>
             {canReview && (
               <div className="card p-4">
                 <SectionHeader title="Department load" />

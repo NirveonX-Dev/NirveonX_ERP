@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Layout from "../components/Layout";
 import Avatar from "../components/Avatar";
 import Modal from "../components/Modal";
+import { useBackHandler } from "../lib/back";
 import api from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { useChatUnread } from "../context/ChatUnreadContext";
@@ -68,7 +69,8 @@ export default function Chat() {
   // by side, so we show one or the other. Desktop always shows both (see
   // lg: classes below) and ignores this.
   const [showChatOnMobile, setShowChatOnMobile] = useState(false);
-  const bottomRef = useRef(null);
+  const listRef = useRef(null);
+  useBackHandler(showChatOnMobile, () => setShowChatOnMobile(false));
   const textareaRef = useRef(null);
 
   // New-group modal
@@ -114,9 +116,13 @@ export default function Chat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [channel]);
 
+  // Jump to the newest message only when there IS a new one (or the chat was
+  // just opened) - the 4s refresh must not yank you down while reading history.
+  const lastId = messages[messages.length - 1]?._id;
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [lastId, showChatOnMobile]);
 
   async function send(e) {
     e.preventDefault();
@@ -194,8 +200,8 @@ export default function Chat() {
   }
 
   return (
-    <Layout title="Team Chat">
-      <div className="flex gap-4 h-[calc(100vh-9rem)] lg:h-[calc(100vh-8rem)]">
+    <Layout title="Team Chat" fill hideNav={showChatOnMobile}>
+      <div className="flex gap-4 flex-1 min-h-0">
         <div className={`${showChatOnMobile ? "hidden lg:block" : "block"} w-full lg:w-56 shrink-0 space-y-4 overflow-y-auto`}>
           <div>
             <div className="text-xs font-semibold text-slate-400 uppercase mb-1 px-1">Channels</div>
@@ -280,7 +286,7 @@ export default function Chat() {
               <button
                 onClick={() => setShowChatOnMobile(false)}
                 aria-label="Back to channel list"
-                className="lg:hidden -ml-1 p-1 text-slate-400 hover:text-slate-700"
+                className="lg:hidden -ml-2 p-2 text-slate-500"
               >
                 &#8592;
               </button>
@@ -317,11 +323,11 @@ export default function Chat() {
               </div>
             )}
           </div>
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
             {messages.map((m) => (
               <div key={m._id} className="flex items-start gap-2">
                 <Avatar user={m.senderId} size={6} />
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="text-xs text-slate-400">
                     {m.senderId?.name}
                     {m.senderId?.title && <span className="opacity-70"> &middot; {m.senderId.title}</span>}
@@ -331,8 +337,8 @@ export default function Chat() {
                       </span>
                     )}
                   </div>
-                  {m.text && <div className="text-sm mt-0.5 whitespace-pre-wrap">{renderMessageText(m.text)}</div>}
-                  {m.imageUrl && <img src={m.imageUrl} alt="shared" className="mt-1 max-w-xs rounded-md border border-slate-200" />}
+                  {m.text && <div className="text-sm mt-0.5 whitespace-pre-wrap [overflow-wrap:anywhere]">{renderMessageText(m.text)}</div>}
+                  {m.imageUrl && <img src={m.imageUrl} alt="shared" className="mt-1 max-w-full sm:max-w-xs rounded-xl border border-slate-200" />}
                   {m.linkUrl && (
                     <a href={m.linkUrl} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline text-sm break-all mt-0.5 block">
                       {m.linkUrl}
@@ -342,7 +348,6 @@ export default function Chat() {
               </div>
             ))}
             {messages.length === 0 && <div className="text-center text-slate-400 text-sm py-8">No messages yet - say hello</div>}
-            <div ref={bottomRef} />
           </div>
           <form onSubmit={send} className="p-3 border-t border-slate-100">
             <div className="flex gap-2 items-end">
@@ -350,7 +355,7 @@ export default function Chat() {
                 ref={textareaRef}
                 className="input resize-none py-2 leading-snug"
                 rows={1}
-                placeholder="Message, or paste an image/link URL..."
+                placeholder="Message"
                 value={text}
                 onChange={handleTextChange}
                 onKeyDown={handleKeyDown}
