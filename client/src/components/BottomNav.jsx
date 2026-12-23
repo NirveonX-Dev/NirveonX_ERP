@@ -33,21 +33,19 @@ export default function BottomNav({ onMore }) {
     <nav className="lg:hidden shrink-0 flex bg-white border-t border-slate-200">
       {TABS.map((t) => (
         <NavLink key={t.to} to={t.to} end={t.to === "/"} className={({ isActive }) => `${cls} ${isActive ? "text-brand-600" : "text-slate-500"}`}>
-          {({ isActive }) => (
-            <>
-              <span className={`px-4 py-0.5 rounded-full ${isActive ? "bg-brand-100" : ""}`}><Icon name={t.icon} /></span>
+          <>
+              <Icon name={t.icon} />
               {t.label}
               {t.to === "/chat" && total > 0 && (
                 <span className="absolute top-1 left-1/2 ml-2 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-accent text-white text-[10px] font-semibold flex items-center justify-center">
                   {total > 99 ? "99+" : total}
                 </span>
               )}
-            </>
-          )}
+          </>
         </NavLink>
       ))}
       <button type="button" onClick={onMore} className={`${cls} text-slate-500`}>
-        <span className="px-4 py-0.5"><Icon name="more" /></span>
+        <Icon name="more" />
         More
       </button>
     </nav>

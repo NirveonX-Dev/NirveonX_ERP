@@ -8,9 +8,9 @@ import api from "../lib/api";
 // an outage is one climbing row, not a flood.
 
 const SEV = {
-  critical: { dot: "bg-red-500", pill: "bg-red-50 text-red-700", label: "Critical" },
-  warning:  { dot: "bg-amber-500", pill: "bg-amber-50 text-amber-700", label: "Warning" },
-  info:     { dot: "bg-sky-500", pill: "bg-sky-50 text-sky-700", label: "Info" },
+  critical: { dot: "bg-red-500", label: "Critical" },
+  warning:  { dot: "bg-amber-500", label: "Warning" },
+  info:     { dot: "bg-sky-500", label: "Info" },
 };
 const FILTERS = [
   { key: "active", label: "Active" },
@@ -62,7 +62,7 @@ export default function AppAlerts() {
             >
               {f.label}
               {f.key === "active" && activeCount > 0 && (
-                <span className="ml-1.5 text-xs bg-red-500 text-white rounded-full px-1.5">{activeCount}</span>
+                <span className="ml-1.5 text-xs text-slate-500">{activeCount}</span>
               )}
             </button>
           ))}
@@ -76,7 +76,6 @@ export default function AppAlerts() {
         <div className="text-sm text-slate-400 py-8 text-center">Loading…</div>
       ) : alerts.length === 0 ? (
         <div className="card p-8 text-center">
-          <div className="text-2xl mb-2">✅</div>
           <div className="text-sm font-medium text-slate-700">
             {filter === "active" ? "No active alerts" : "Nothing here"}
           </div>
@@ -91,15 +90,13 @@ export default function AppAlerts() {
             return (
               <div key={a._id} className="card p-4">
                 <div className="flex items-start gap-3">
-                  <div className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${sev.dot}`} />
+                  <div className={`mt-2 w-1.5 h-1.5 rounded-full shrink-0 ${sev.dot}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-semibold text-slate-800">{a.title}</span>
-                      <span className={`text-[11px] px-1.5 py-0.5 rounded ${sev.pill}`}>{sev.label}</span>
-                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 uppercase">{a.app}</span>
-                      {a.count > 1 && (
-                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-white">×{a.count}</span>
-                      )}
+                      <span className="text-xs text-slate-500">
+                        {[sev.label, a.app, a.count > 1 && `${a.count} times`].filter(Boolean).join(" · ")}
+                      </span>
                     </div>
                     {a.message && <div className="text-sm text-slate-600 mt-1">{a.message}</div>}
                     <div className="text-xs text-slate-400 mt-1.5">

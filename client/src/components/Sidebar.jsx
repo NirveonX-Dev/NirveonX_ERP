@@ -5,25 +5,25 @@ import Avatar from "./Avatar";
 import Icon from "./Icon";
 
 const NAV = [
-  { to: "/", icon: "home", label: "Dashboard", roles: null },
-  { to: "/masterboard", icon: "board", label: "Master Board", roles: null },
-  { to: "/tasks", icon: "tasks", label: "Tasks", roles: null },
-  { to: "/leaves", icon: "leave", label: "Leaves", roles: null },
-  { to: "/certificates", icon: "award", label: "Certificates", roles: null },
-  { to: "/appraisals", icon: "star", label: "Appraisals", roles: null },
-  { to: "/assets", icon: "box", label: "Assets", roles: null },
-  { to: "/approvals", icon: "check", label: "Approvals", roles: ["hr", "lead", "teamlead", "superadmin"] },
-  { to: "/esupport", icon: "help", label: "eSupport", roles: null },
-  { to: "/support247", icon: "clock", label: "Support 24x7", roles: null },
-  { to: "/leadershipline", icon: "send", label: "Leadership Line", roles: null },
-  { to: "/roster", icon: "grid", label: "Roster", roles: null },
-  { to: "/reports", icon: "report", label: "Daily Reports", roles: null },
-  { to: "/skillmatrix", icon: "chart", label: "Skill Matrix", roles: null },
-  { to: "/chat", icon: "chat", label: "Team Chat", roles: null },
-  { to: "/leaderboard", icon: "award", label: "Leaderboard", roles: null },
-  { to: "/performance", icon: "chart", label: "Team Performance", roles: ["hr", "lead", "teamlead", "superadmin"] },
-  { to: "/users", icon: "users", label: "Users", roles: ["hr", "lead", "superadmin"] },
-  { to: "/alerts", icon: "bell", label: "App Alerts", roles: ["hr", "lead", "teamlead", "superadmin"] },
+  { to: "/", label: "Dashboard", roles: null },
+  { to: "/masterboard", label: "Master Board", roles: null },
+  { to: "/tasks", label: "Tasks", roles: null },
+  { to: "/leaves", label: "Leaves", roles: null },
+  { to: "/certificates", label: "Certificates", roles: null },
+  { to: "/appraisals", label: "Appraisals", roles: null },
+  { to: "/assets", label: "Assets", roles: null },
+  { to: "/approvals", label: "Approvals", roles: ["hr", "lead", "teamlead", "superadmin"] },
+  { to: "/esupport", label: "eSupport", roles: null },
+  { to: "/support247", label: "Support 24x7", roles: null },
+  { to: "/leadershipline", label: "Leadership Line", roles: null },
+  { to: "/roster", label: "Roster", roles: null },
+  { to: "/reports", label: "Daily Reports", roles: null },
+  { to: "/skillmatrix", label: "Skill Matrix", roles: null },
+  { to: "/chat", label: "Team Chat", roles: null },
+  { to: "/leaderboard", label: "Leaderboard", roles: null },
+  { to: "/performance", label: "Team Performance", roles: ["hr", "lead", "teamlead", "superadmin"] },
+  { to: "/users", label: "Users", roles: ["hr", "lead", "superadmin"] },
+  { to: "/alerts", label: "App Alerts", roles: ["hr", "lead", "teamlead", "superadmin"] },
 ];
 
 export default function Sidebar({ open, onClose }) {
@@ -59,12 +59,11 @@ export default function Sidebar({ open, onClose }) {
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 lg:py-1 text-sm transition-colors ${
-                  isActive ? "bg-brand-600 text-white" : "text-white/70 hover:bg-white/10 hover:text-white"
+                `flex items-center gap-3 rounded-md px-3 py-2.5 lg:py-1 text-sm transition-colors ${
+                  isActive ? "bg-white/10 text-white font-medium" : "text-white/60 hover:text-white"
                 }`
               }
             >
-              <Icon name={item.icon} className="w-[18px] h-[18px] shrink-0" />
               <span className="flex-1 truncate">{item.label}</span>
               {item.to === "/chat" && unreadTotal > 0 && (
                 <span className="ml-2 inline-flex items-center justify-center min-w-[1.25rem] h-5 rounded-full bg-accent text-white text-[11px] font-semibold px-1">

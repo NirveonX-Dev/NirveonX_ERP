@@ -42,7 +42,7 @@ export default function Appraisals() {
             <div className="flex-1">
               <div className="flex items-center justify-between">
                 <div className="font-medium text-sm">{r.userId?.name} &middot; {r.period}</div>
-                <div className="text-xs text-amber-600 font-semibold">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</div>
+                <div className="text-sm font-medium tabular-nums">{r.rating} / 5</div>
               </div>
               <div className="text-sm text-slate-600 mt-1">{r.feedback}</div>
             </div>

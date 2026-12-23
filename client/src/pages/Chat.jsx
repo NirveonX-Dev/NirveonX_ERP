@@ -201,15 +201,15 @@ export default function Chat() {
 
   return (
     <Layout title="Team Chat" fill hideNav={showChatOnMobile}>
-      <div className="flex gap-4 flex-1 min-h-0">
+      <div className={`flex gap-4 flex-1 min-h-0 ${showChatOnMobile ? "max-lg:-m-4 sm:max-lg:-m-6" : ""}`}>
         <div className={`${showChatOnMobile ? "hidden lg:block" : "block"} w-full lg:w-56 shrink-0 space-y-4 overflow-y-auto`}>
           <div>
-            <div className="text-xs font-semibold text-slate-400 uppercase mb-1 px-1">Channels</div>
+            <div className="text-xs font-medium text-slate-400 mb-1 px-1">Channels</div>
             {CHANNELS.map((c) => (
               <button
                 key={c.id}
                 onClick={() => { setChannel({ type: "channel", id: c.id, label: c.label }); setShowChatOnMobile(true); }}
-                className={`w-full text-left rounded-md px-3 py-1.5 text-sm flex items-center justify-between ${channel.id === c.id && channel.type === "channel" ? "bg-brand-600 text-white" : "hover:bg-slate-100"}`}
+                className={`w-full text-left rounded-md px-3 py-2 lg:py-1.5 text-sm flex items-center justify-between ${channel.id === c.id && channel.type === "channel" ? "lg:bg-slate-200/70 lg:font-medium" : "hover:bg-slate-100"}`}
               >
                 <span># {c.label}</span>
                 {unreadChannels[c.id] > 0 && (
@@ -222,7 +222,7 @@ export default function Chat() {
           </div>
           <div>
             <div className="flex items-center justify-between mb-1 px-1">
-              <div className="text-xs font-semibold text-slate-400 uppercase">Groups</div>
+              <div className="text-xs font-medium text-slate-400">Groups</div>
               {canReview && (
                 <button
                   onClick={() => setGroupModalOpen(true)}
@@ -238,7 +238,7 @@ export default function Chat() {
                 <button
                   key={g._id}
                   onClick={() => { setChannel({ type: "channel", id: cid, label: g.name }); setShowChatOnMobile(true); }}
-                  className={`w-full text-left rounded-md px-3 py-1.5 text-sm flex items-center justify-between ${channel.id === cid && channel.type === "channel" ? "bg-brand-600 text-white" : "hover:bg-slate-100"}`}
+                  className={`w-full text-left rounded-md px-3 py-2 lg:py-1.5 text-sm flex items-center justify-between ${channel.id === cid && channel.type === "channel" ? "lg:bg-slate-200/70 lg:font-medium" : "hover:bg-slate-100"}`}
                 >
                   <span className="truncate"># {g.name}</span>
                   {unreadChannels[cid] > 0 && (
@@ -256,12 +256,12 @@ export default function Chat() {
             )}
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-400 uppercase mb-1 px-1">Direct messages</div>
+            <div className="text-xs font-medium text-slate-400 mb-1 px-1">Direct messages</div>
             {users.filter((u) => u._id !== user._id).map((u) => (
               <button
                 key={u._id}
                 onClick={() => { setChannel({ type: "dm", id: u._id, label: u.name }); setShowChatOnMobile(true); }}
-                className={`w-full text-left rounded-md px-3 py-1.5 text-sm flex items-center justify-between ${channel.id === u._id && channel.type === "dm" ? "bg-brand-600 text-white" : "hover:bg-slate-100"}`}
+                className={`w-full text-left rounded-md px-3 py-2 lg:py-1.5 text-sm flex items-center justify-between ${channel.id === u._id && channel.type === "dm" ? "lg:bg-slate-200/70 lg:font-medium" : "hover:bg-slate-100"}`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Avatar user={u} size={5} onLeave={onLeaveIds.has(u._id)} />
@@ -280,7 +280,7 @@ export default function Chat() {
           </div>
         </div>
 
-        <div className={`${showChatOnMobile ? "flex" : "hidden lg:flex"} flex-1 card flex-col min-w-0`}>
+        <div className={`${showChatOnMobile ? "flex" : "hidden lg:flex"} flex-1 card max-lg:border-0 max-lg:rounded-none flex-col min-w-0`}>
           <div className="px-4 py-3 border-b border-slate-100 text-sm">
             <div className="flex items-center gap-2">
               <button
@@ -330,7 +330,7 @@ export default function Chat() {
                 <div className="min-w-0 flex-1">
                   <div className="text-xs text-slate-400">
                     {m.senderId?.name}
-                    {m.senderId?.title && <span className="opacity-70"> &middot; {m.senderId.title}</span>}
+                    {m.senderId?.title && <span className="opacity-70 hidden sm:inline"> &middot; {m.senderId.title}</span>}
                     {m.createdAt && (
                       <span className="opacity-60" title={new Date(m.createdAt).toLocaleString()}>
                         {" "}&middot; {formatMessageTime(m.createdAt)}
@@ -338,7 +338,7 @@ export default function Chat() {
                     )}
                   </div>
                   {m.text && <div className="text-sm mt-0.5 whitespace-pre-wrap [overflow-wrap:anywhere]">{renderMessageText(m.text)}</div>}
-                  {m.imageUrl && <img src={m.imageUrl} alt="shared" className="mt-1 max-w-full sm:max-w-xs rounded-xl border border-slate-200" />}
+                  {m.imageUrl && <img src={m.imageUrl} alt="shared" className="mt-1 max-w-full sm:max-w-xs rounded-md border border-slate-200" />}
                   {m.linkUrl && (
                     <a href={m.linkUrl} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline text-sm break-all mt-0.5 block">
                       {m.linkUrl}

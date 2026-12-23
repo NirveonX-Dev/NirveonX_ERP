@@ -47,11 +47,9 @@ export default function Support247() {
           <div className="space-y-2">
             {incidents.map((i) => (
               <div key={i._id} className="card p-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between gap-3">
                   <div className="text-sm font-medium">{i.title}</div>
-                  <span className={`badge ${i.severity === "critical" ? "bg-red-100 text-red-800" : i.severity === "high" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
-                    {i.severity}
-                  </span>
+                  <StatusBadge status={i.severity} />
                 </div>
                 <div className="text-xs text-slate-400 mt-1">{i.product}</div>
                 <div className="mt-2">

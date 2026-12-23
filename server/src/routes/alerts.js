@@ -51,7 +51,7 @@ async function ingest(req, res) {
     // Notify admins/leads on the FIRST occurrence (push; no-ops if FCM unset).
     const recipients = await User.find({ role: { $in: ALERT_ROLES } }).select("_id").lean();
     sendPushToUsers(recipients.map((u) => u._id), {
-      title: `⚠️ ${alert.app}: ${alert.title}`,
+      title: `${alert.app}: ${alert.title}`,
       body: alert.message || "Open the ERP → App Alerts for details.",
       url: "/alerts",
     }).catch(() => {});

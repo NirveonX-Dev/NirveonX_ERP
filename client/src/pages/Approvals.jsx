@@ -20,7 +20,7 @@ export default function Approvals() {
               <div className="text-sm font-medium">{r.requestedBy?.name}</div>
               <div className="text-sm text-slate-500">{r.summary}</div>
             </div>
-            <span className="badge bg-slate-100 text-slate-600 capitalize">{r.kind}</span>
+            <span className="text-xs text-slate-500 capitalize">{r.kind}</span>
           </div>
         ))}
         {rows.length === 0 && (

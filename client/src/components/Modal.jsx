@@ -8,7 +8,7 @@ export default function Modal({ open, onClose, title, children, footer, maxWidth
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-ink/50" onClick={onClose}>
       <div
-        className={`card w-full ${maxWidth} max-h-[92%] sm:max-h-[85vh] flex flex-col rounded-b-none sm:rounded-b-2xl`}
+        className={`card w-full ${maxWidth} max-h-[92%] sm:max-h-[85vh] flex flex-col rounded-b-none sm:rounded-b-lg`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-100">

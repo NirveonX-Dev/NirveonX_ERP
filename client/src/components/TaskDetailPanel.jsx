@@ -1,17 +1,12 @@
 import { useBackHandler } from "../lib/back";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "./Avatar";
+import TaskMeta from "./TaskMeta";
 import Markdown from "./Markdown";
 import api from "../lib/api";
-import { PROJECT_COLORS } from "../lib/projects";
 import { useAuth } from "../context/AuthContext";
 
 const STATUS_LABEL = { backlog: "Backlog", todo: "To do", inprogress: "In progress", done: "Done" };
-const PRIORITY_BADGE = {
-  high: "bg-red-50 text-red-700",
-  medium: "bg-amber-50 text-amber-700",
-  low: "bg-slate-100 text-slate-600",
-};
 
 // Right-side slide-in panel showing a ticket's full detail. Shared by the Tasks
 // kanban and the Master Board. `canAssign` (superadmin) shows the assignee
@@ -121,32 +116,22 @@ export default function TaskDetailPanel({ task, users = [], onClose, onChange })
       {/* backdrop */}
       <div className="fixed inset-0 z-40 bg-ink/30" onClick={onClose} aria-hidden="true" />
       {/* panel */}
-      <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-xl flex flex-col animate-[slidein_0.18s_ease-out]">
-        <style>{`@keyframes slidein{from{transform:translateX(100%)}to{transform:translateX(0)}}`}</style>
+      <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white border-l border-slate-200 flex flex-col">
 
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100">
           <div className="min-w-0">
-            <div className="text-[11px] font-mono text-slate-400">{task.ticketKey || "—"}</div>
+            <div className="text-[11px] tabular-nums text-slate-400">{task.ticketKey || "—"}</div>
             <h3 className="font-semibold text-ink leading-snug">{task.title}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 text-2xl leading-none shrink-0">&times;</button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          {/* meta chips */}
-          <div className="flex flex-wrap gap-1.5">
-            <span className={`badge ${PROJECT_COLORS[task.project] || "bg-slate-100 text-slate-600"}`}>{task.project}</span>
-            <span className={`badge ${PRIORITY_BADGE[task.priority]}`}>{task.priority}</span>
-            {task.size && <span className="badge bg-slate-100 text-slate-600 font-mono">{task.size}</span>}
-            <span className="badge bg-slate-100 text-slate-600">{STATUS_LABEL[task.status]}</span>
-            {(task.tags || []).map((t) => (
-              <span key={t} className="badge bg-brand-50 text-brand-700">{t}</span>
-            ))}
-          </div>
+          <TaskMeta task={task} status={STATUS_LABEL[task.status]} maxTags={10} />
 
           {blockers.length > 0 && (
             <div className="text-xs text-red-600">
-              ⛔ Blocked by {blockers.map((b) => b.ticketKey || b.title).join(", ")}
+              Blocked by {blockers.map((b) => b.ticketKey || b.title).join(", ")}
             </div>
           )}
 
@@ -199,7 +184,7 @@ export default function TaskDetailPanel({ task, users = [], onClose, onChange })
           <div>
             <label className="label">Tag teammates about this ticket</label>
             <p className="text-xs text-slate-400 mb-2">
-              Type <span className="font-mono">@</span> to mention someone. Each person mentioned gets a DM in Team Chat referencing {task.ticketKey || "this ticket"}.
+              Type <span className="tabular-nums">@</span> to mention someone. Each person mentioned gets a DM in Team Chat referencing {task.ticketKey || "this ticket"}.
             </p>
             <div className="relative">
               <textarea
@@ -233,7 +218,7 @@ export default function TaskDetailPanel({ task, users = [], onClose, onChange })
             {effectiveTagged.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {effectiveTagged.map((u) => (
-                  <span key={u._id} className="badge bg-brand-50 text-brand-700">@{u.name}</span>
+                  <span key={u._id} className="badge text-brand-700">@{u.name}</span>
                 ))}
               </div>
             )}
@@ -242,7 +227,7 @@ export default function TaskDetailPanel({ task, users = [], onClose, onChange })
               <button className="btn-primary" onClick={sendTag} disabled={effectiveTagged.length === 0}>
                 Send{effectiveTagged.length > 0 ? ` to ${effectiveTagged.length}` : ""}
               </button>
-              {tagDone && <span className="text-xs text-emerald-600">Sent ✓</span>}
+              {tagDone && <span className="text-xs text-emerald-600">Sent</span>}
             </div>
           </div>
         </div>

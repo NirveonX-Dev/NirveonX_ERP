@@ -37,17 +37,16 @@ export default function Login() {
     <div className="h-screen h-dvh overflow-y-auto bg-ink flex p-5">
       <div className="w-full max-w-sm m-auto">
         <div className="text-center mb-6">
-          <img src="/icon-192.png" alt="" className="w-16 h-16 mx-auto mb-3 rounded-2xl" />
           <div className="text-2xl font-bold text-white tracking-tight">NirveonX</div>
           <div className="text-sm text-white/50">Internal ERP</div>
         </div>
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">
           {blocked && (
-            <div className="rounded-xl bg-red-50 text-red-700 text-sm px-3 py-2">
+            <div className="rounded-md bg-red-50 text-red-700 text-sm px-3 py-2">
               Your access was blocked by an admin. Contact HR.
             </div>
           )}
-          {error && <div className="rounded-xl bg-red-50 text-red-700 text-sm px-3 py-2">{error}</div>}
+          {error && <div className="rounded-md bg-red-50 text-red-700 text-sm px-3 py-2">{error}</div>}
           <div>
             <label className="label" htmlFor="username">Username</label>
             <input id="username" className="input" autoCapitalize="none" autoCorrect="off" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />

@@ -2,16 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import Layout from "../components/Layout";
 import Modal from "../components/Modal";
 import Avatar from "../components/Avatar";
+import TaskMeta from "../components/TaskMeta";
+import Icon from "../components/Icon";
 import TaskDetailPanel from "../components/TaskDetailPanel";
 import api from "../lib/api";
-import { PROJECTS, PROJECT_COLORS } from "../lib/projects";
+import { PROJECTS } from "../lib/projects";
 import { useAuth } from "../context/AuthContext";
 
-const PRIORITY_BADGE = {
-  high: "bg-red-50 text-red-700",
-  medium: "bg-amber-50 text-amber-700",
-  low: "bg-slate-100 text-slate-600",
-};
 const STATUS_LABEL = { backlog: "Backlog", todo: "To do", inprogress: "In progress", done: "Done" };
 
 // The Master Board is a POOL of tickets (all Tasks), filtered by project. The
@@ -94,13 +91,13 @@ export default function MasterBoard() {
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div className="flex flex-wrap gap-1.5">
           <button
-            className={`px-3 py-1.5 rounded-md text-sm ${project === "all" ? "bg-ink text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+            className={`px-2.5 py-1.5 rounded-md text-sm ${project === "all" ? "bg-ink text-white" : "text-slate-600 hover:text-ink"}`}
             onClick={() => setProject("all")}
           >All</button>
           {PROJECTS.map((p) => (
             <button
               key={p}
-              className={`px-3 py-1.5 rounded-md text-sm ${project === p ? "bg-ink text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+              className={`px-2.5 py-1.5 rounded-md text-sm ${project === p ? "bg-ink text-white" : "text-slate-600 hover:text-ink"}`}
               onClick={() => setProject(p)}
             >{p}</button>
           ))}
@@ -135,8 +132,7 @@ export default function MasterBoard() {
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-slate-400">{t.ticketKey}</span>
-                    <span className={`badge ${PROJECT_COLORS[t.project] || "bg-slate-100 text-slate-600"}`}>{t.project}</span>
+                    <span className="text-[11px] tabular-nums text-slate-400">{t.ticketKey}</span>
                   </div>
                   <div className="text-sm font-medium mt-1 leading-snug">{t.title}</div>
                 </div>
@@ -144,20 +140,13 @@ export default function MasterBoard() {
                   className="shrink-0 text-slate-400 hover:text-brand-600 text-lg leading-none"
                   title="Open ticket"
                   onClick={() => setDetail(t)}
-                >↗</button>
+                 aria-label="Open ticket"><Icon name="arrow" className="w-4 h-4" /></button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                <span className={`badge ${PRIORITY_BADGE[t.priority]}`}>{t.priority}</span>
-                {t.size && <span className="badge bg-slate-100 text-slate-600 font-mono">{t.size}</span>}
-                <span className="badge bg-slate-100 text-slate-600">{STATUS_LABEL[t.status]}</span>
-                {(t.tags || []).slice(0, 3).map((tag) => (
-                  <span key={tag} className="badge bg-brand-50 text-brand-700">{tag}</span>
-                ))}
-              </div>
+              <div className="mt-2"><TaskMeta task={t} status={STATUS_LABEL[t.status]} maxTags={3} /></div>
 
               {blockers.length > 0 && (
-                <div className="mt-2 text-[11px] text-red-600">⛔ Blocked by {blockers.map((b) => b.ticketKey).join(", ")}</div>
+                <div className="mt-2 text-[11px] text-red-600">Blocked by {blockers.map((b) => b.ticketKey).join(", ")}</div>
               )}
 
               <div className="mt-3 flex items-center gap-2">

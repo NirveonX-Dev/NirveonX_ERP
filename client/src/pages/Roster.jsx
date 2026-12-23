@@ -7,7 +7,8 @@ import { useAuth } from "../context/AuthContext";
 
 const DAYS = [["mon", "Mon"], ["tue", "Tue"], ["wed", "Wed"], ["thu", "Thu"], ["fri", "Fri"], ["sat", "Sat"], ["sun", "Sun"]];
 const OPTIONS = [ "wfh",  "leave", "off"]; //may add "oncall", "office".
-const COLORS = { office: "bg-emerald-100 text-emerald-700", wfh: "bg-sky-100 text-sky-700", oncall: "bg-purple-100 text-purple-700", leave: "bg-amber-100 text-amber-700", off: "bg-slate-100 text-slate-500" };
+const COLORS = { office: "text-emerald-700", wfh: "text-ink", oncall: "text-purple-700", leave: "text-amber-700 font-medium", off: "text-slate-400" };
+const DAY_LABELS = { office: "Office", wfh: "WFH", oncall: "On call", leave: "Leave", off: "Off" };
 
 function mondayOf(d) {
   const date = new Date(d);
@@ -69,14 +70,14 @@ export default function Roster() {
                   <td key={k} className="px-1 py-2 text-center">
                     {canReview ? (
                       <select
-                        className={`text-xs rounded px-1 py-0.5 border-0 ${COLORS[dayValue(u._id, k)]}`}
+                        className={`text-xs bg-transparent rounded px-1 py-0.5 border-0 ${COLORS[dayValue(u._id, k)]}`}
                         value={dayValue(u._id, k)}
                         onChange={(e) => setDay(u._id, k, e.target.value)}
                       >
-                        {OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+                        {OPTIONS.map((o) => <option key={o} value={o}>{DAY_LABELS[o]}</option>)}
                       </select>
                     ) : (
-                      <span className={`badge ${COLORS[dayValue(u._id, k)]}`}>{dayValue(u._id, k)}</span>
+                      <span className={`badge ${COLORS[dayValue(u._id, k)]}`}>{DAY_LABELS[dayValue(u._id, k)]}</span>
                     )}
                   </td>
                 ))}

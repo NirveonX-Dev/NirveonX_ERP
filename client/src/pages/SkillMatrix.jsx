@@ -48,7 +48,7 @@ export default function SkillMatrix() {
               {items.map((r) => (
                 <div key={r._id} className="px-4 py-2.5 flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2"><Avatar user={r.userId} size={6} />{r.userId?.name} &middot; <span className="text-slate-500">{r.skill}</span></div>
-                  <div className="text-amber-500">{"★".repeat(r.level)}{"☆".repeat(5 - r.level)}</div>
+                  <div className="text-sm font-medium tabular-nums whitespace-nowrap">{r.level} / 5</div>
                 </div>
               ))}
             </div>

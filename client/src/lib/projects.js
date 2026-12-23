@@ -11,11 +11,3 @@ export const PROJECT_PREFIX = {
   ERP: "ERP",
   Other: "V",
 };
-
-export const PROJECT_COLORS = {
-  "Master App": "bg-brand-50 text-brand-700",
-  "Master Web App": "bg-indigo-50 text-indigo-700",
-  "Medzzapp Mobile": "bg-emerald-50 text-emerald-700",
-  ERP: "bg-amber-50 text-amber-700",
-  Other: "bg-slate-100 text-slate-600",
-};

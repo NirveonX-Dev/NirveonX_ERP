@@ -48,7 +48,7 @@ export default function LeadershipLine() {
             </div>
             <div className="text-sm text-slate-600 mt-2">{r.text}</div>
             {r.reply && (
-              <div className="mt-3 bg-brand-50 rounded-md p-3 text-sm text-brand-700">
+              <div className="mt-3 border-l border-slate-300 pl-3 text-sm text-slate-600">
                 <strong>Leadership:</strong> {r.reply}
               </div>
             )}

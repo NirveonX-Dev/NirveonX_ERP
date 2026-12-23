@@ -11,7 +11,7 @@
   }
   /* Phones zoom into any field with text under 16px. */
   @media (max-width: 1023px) {
-    input, select, textarea {
+    input, textarea, select.input {
       font-size: 16px !important;
     }
   }
@@ -19,7 +19,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 lg:py-2 text-sm font-medium transition active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-primary {
     @apply btn bg-brand-600 text-white hover:bg-brand-700;
@@ -28,13 +28,13 @@
     @apply btn bg-white text-ink border border-slate-200 hover:bg-slate-50;
   }
   .btn-danger {
-    @apply btn bg-red-50 text-red-600 border border-red-200 hover:bg-red-100;
+    @apply btn bg-white text-red-600 border border-slate-200 hover:bg-slate-50;
   }
   .input {
-    @apply w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 lg:py-2 text-sm outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400;
+    @apply w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2.5 lg:py-2 text-sm outline-none focus:ring-1 focus:ring-brand-600 focus:border-brand-600;
   }
   .card {
-    @apply bg-white rounded-2xl border border-slate-200/80 shadow-sm;
+    @apply bg-white rounded-lg border border-slate-200;
   }
   @media (max-width: 639px) {
     main table,
@@ -81,9 +81,25 @@
       font-size: 0.75rem;
       text-align: left;
     }
+    /* The first cell (who or what the row is about) reads as its heading. */
+    main table td:first-child {
+      justify-content: flex-start;
+      text-align: left !important;
+      font-weight: 500;
+    }
+    main table td:first-child::before {
+      display: none;
+    }
+    main table td:first-child .text-right {
+      text-align: left;
+    }
+    /* A second line in a cell lines up with the value above it. */
+    main table td:not(:first-child) > :last-child {
+      margin-left: auto;
+    }
   }
   .exit-toast {
-    @apply fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] whitespace-nowrap rounded-full bg-ink/90 text-white text-sm px-4 py-2 shadow-lg;
+    @apply fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] whitespace-nowrap rounded-md bg-ink text-white text-sm px-4 py-2;
   }
   /* Scrolls by touch or wheel without drawing a bar over the menu. */
   .no-scrollbar {
@@ -104,6 +120,6 @@
     @apply block text-xs font-medium text-slate-500 mb-1;
   }
   .badge {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center text-xs;
   }
 }

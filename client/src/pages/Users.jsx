@@ -140,12 +140,12 @@ function DatesCell({ u }) {
   const status = u.internshipStatus || "active";
   if (!end) return <span className="text-slate-600">{start || "—"} <span className="text-slate-300">→ not set</span></span>;
   let sub = null;
-  if (status === "ended") sub = <span className="badge bg-emerald-50 text-emerald-700">Completed</span>;
-  else if (status === "terminated") sub = <span className="badge bg-red-50 text-red-700">Terminated</span>;
+  if (status === "ended") sub = <span className="badge text-emerald-700">Completed</span>;
+  else if (status === "terminated") sub = <span className="badge text-red-700">Terminated</span>;
   else if (!u.isBlocked) {
     const left = daysBetween(todayStr(), end);
-    if (left < 0) sub = <span className="badge bg-amber-50 text-amber-700">{-left} day{left === -1 ? "" : "s"} overdue</span>;
-    else if (left === 0) sub = <span className="badge bg-amber-50 text-amber-700">Ends today</span>;
+    if (left < 0) sub = <span className="badge text-amber-700">{-left} day{left === -1 ? "" : "s"} overdue</span>;
+    else if (left === 0) sub = <span className="badge text-amber-700">Ends today</span>;
     else sub = <span className="text-xs text-slate-400">in {left} day{left === 1 ? "" : "s"}</span>;
   }
   return (
@@ -403,7 +403,7 @@ export default function Users() {
                   <div className="flex flex-col items-start gap-1">
                     <span className="text-slate-700 whitespace-nowrap">{ROLE_LABELS[u.role] || u.role}</span>
                     {u.employmentType && u.employmentType !== "fulltime" && (
-                      <span className="badge bg-brand-50 text-brand-700">{TYPE_LABELS[u.employmentType]}</span>
+                      <span className="badge text-slate-500">{TYPE_LABELS[u.employmentType]}</span>
                     )}
                   </div>
                 </td>

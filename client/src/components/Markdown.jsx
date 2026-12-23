@@ -8,7 +8,7 @@ function renderInline(text) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((p, i) => {
     if (/^\*\*[^*]+\*\*$/.test(p)) return <strong key={i}>{p.slice(2, -2)}</strong>;
-    if (/^`[^`]+`$/.test(p)) return <code key={i} className="px-1 py-0.5 rounded bg-slate-100 text-[0.85em] font-mono">{p.slice(1, -1)}</code>;
+    if (/^`[^`]+`$/.test(p)) return <code key={i} className="px-1 py-0.5 rounded bg-slate-100 text-[0.85em] tabular-nums">{p.slice(1, -1)}</code>;
     return <span key={i}>{p}</span>;
   });
 }

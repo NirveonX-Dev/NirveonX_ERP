@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import Modal from "../components/Modal";
 import Avatar from "../components/Avatar";
+import TaskMeta from "../components/TaskMeta";
+import Icon from "../components/Icon";
 import TaskDetailPanel from "../components/TaskDetailPanel";
 import api from "../lib/api";
-import { PROJECTS, PROJECT_COLORS } from "../lib/projects";
+import { PROJECTS } from "../lib/projects";
 
 const COLUMNS = [
   { key: "backlog", label: "Backlog" },
@@ -12,11 +14,6 @@ const COLUMNS = [
   { key: "inprogress", label: "In progress" },
   { key: "done", label: "Done" },
 ];
-const PRIORITY_BADGE = {
-  high: "bg-red-50 text-red-700",
-  medium: "bg-amber-50 text-amber-700",
-  low: "bg-slate-100 text-slate-600",
-};
 
 const EMPTY_FORM = {
   title: "", description: "", body: "", project: "Other", deptKey: "appdev",
@@ -70,44 +67,37 @@ export default function Tasks() {
         <button className="btn-primary" onClick={() => { setForm(EMPTY_FORM); setOpen(true); }}>New task</button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
         {COLUMNS.map((col) => (
-          <div key={col.key} className="bg-slate-100 rounded-xl p-3">
-            <div className="flex items-center justify-between mb-3 px-1">
-              <span className="text-xs font-semibold text-slate-500 uppercase">{col.label}</span>
-              <span className="text-xs text-slate-400 font-mono">{tasks.filter((t) => t.status === col.key).length}</span>
+          <div key={col.key} className="min-w-0">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+              <span className="text-sm font-semibold text-ink">{col.label}</span>
+              <span className="text-xs text-slate-400 tabular-nums">{tasks.filter((t) => t.status === col.key).length}</span>
             </div>
             <div className="space-y-2">
               {tasks.filter((t) => t.status === col.key).map((t) => {
                 const blockers = (t.dependsOn || []).filter((d) => d.status !== "done");
                 return (
-                  <div key={t._id} className="card p-3 hover:shadow-md transition-shadow">
+                  <div key={t._id} className="card p-3 hover:border-slate-300 transition-colors">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[11px] font-mono text-slate-400 shrink-0">{t.ticketKey}</span>
+                        <span className="text-[11px] tabular-nums text-slate-400 shrink-0">{t.ticketKey}</span>
                       </div>
                       <button
                         className="shrink-0 text-slate-400 hover:text-brand-600 text-base leading-none"
                         title="Open ticket"
                         onClick={() => setDetail(t)}
-                      >↗</button>
+                       aria-label="Open ticket"><Icon name="arrow" className="w-4 h-4" /></button>
                     </div>
 
                     <button className="text-sm font-medium mt-1 text-left hover:text-brand-600 w-full leading-snug" onClick={() => setDetail(t)}>
                       {t.title}
                     </button>
 
-                    <div className="flex flex-wrap items-center gap-1 mt-2">
-                      <span className={`badge ${PROJECT_COLORS[t.project] || "bg-slate-100 text-slate-600"}`}>{t.project}</span>
-                      <span className={`badge ${PRIORITY_BADGE[t.priority]}`}>{t.priority}</span>
-                      {t.size && <span className="badge bg-slate-100 text-slate-600 font-mono">{t.size}</span>}
-                      {(t.tags || []).slice(0, 2).map((tag) => (
-                        <span key={tag} className="badge bg-brand-50 text-brand-700">{tag}</span>
-                      ))}
-                    </div>
+                    <div className="mt-1.5"><TaskMeta task={t} /></div>
 
                     {blockers.length > 0 && (
-                      <div className="mt-2 text-[11px] text-red-600">⛔ {blockers.map((b) => b.ticketKey).join(", ")}</div>
+                      <div className="mt-2 text-[11px] text-red-600">Blocked by {blockers.map((b) => b.ticketKey).join(", ")}</div>
                     )}
 
                     <div className="flex items-center justify-between mt-3">
@@ -150,7 +140,7 @@ export default function Tasks() {
           </div>
           <div>
             <label className="label">Full ticket (markdown — WHAT &amp; WHY, ACCEPTANCE CRITERIA, …)</label>
-            <textarea className="input font-mono text-xs" rows={8} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })}
+            <textarea className="input tabular-nums text-xs" rows={8} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })}
               placeholder={"## WHAT & WHY\n...\n\n## ACCEPTANCE CRITERIA\n- [ ] ...\n\n## HOW TO TEST\n..."} />
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
