@@ -1,0 +1,10 @@
+{
+  "appId": "one.nirveonx.erp",
+  "appName": "NirveonX ERP",
+  "webDir": "dist",
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

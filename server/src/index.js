@@ -30,6 +30,9 @@ const app = express();
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
   .split(",")
   .map((s) => s.trim());
+// The Android app (client/android) serves its pages from https://localhost.
+// appassets.androidplatform.net is the earlier WebView build of the app.
+allowedOrigins.push("https://localhost", "https://appassets.androidplatform.net");
 
 // The public employee directory has its own permissive CORS and sits ahead of
 // the app-wide restrictive CORS below - it's intentionally readable from any
