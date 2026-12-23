@@ -25,6 +25,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            client/android/**/*.gradle
+            client/android/gradle/wrapper/gradle-wrapper.properties
       - run: npm ci
 
       - name: Build the web app
@@ -44,13 +48,28 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
+          # Library servers sometimes refuse downloads (429). Wait and retry
+          # those only; a real build error still fails straight away.
+          build() {
+            for wait in 30 60 0; do
+              if ./gradlew "$@" > "$RUNNER_TEMP/gradle.log" 2>&1; then
+                cat "$RUNNER_TEMP/gradle.log"; return 0
+              fi
+              cat "$RUNNER_TEMP/gradle.log"
+              grep -qE "Could not (GET|HEAD|resolve|download)" "$RUNNER_TEMP/gradle.log" || return 1
+              [ "$wait" = 0 ] && return 1
+              echo "Library download failed, retrying in ${wait}s"
+              sleep "$wait"
+            done
+          }
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
-            ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12" ./gradlew assembleRelease -PversionCode=${{ github.run_number }}
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+            build assembleRelease -PversionCode=${{ github.run_number }}
             cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/NirveonX-ERP.apk"
           else
             echo "::warning::Signing secrets are not set - building a TEST APK that later builds cannot update."
-            ./gradlew assembleDebug -PversionCode=${{ github.run_number }}
+            build assembleDebug -PversionCode=${{ github.run_number }}
             cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/NirveonX-ERP.apk"
           fi
 
