@@ -85,6 +85,21 @@
   .exit-toast {
     @apply fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] whitespace-nowrap rounded-full bg-ink/90 text-white text-sm px-4 py-2 shadow-lg;
   }
+  /* Scrolls by touch or wheel without drawing a bar over the menu. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* A slim, quiet page scrollbar on computers (phones draw their own). */
+  @media (pointer: fine) {
+    main,
+    main * {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+  }
   .label {
     @apply block text-xs font-medium text-slate-500 mb-1;
   }

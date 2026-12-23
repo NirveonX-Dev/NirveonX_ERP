@@ -48,18 +48,18 @@ export default function Sidebar({ open, onClose }) {
           ${open ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0 lg:static`}
       >
-        <div className="px-5 py-5 border-b border-white/10">
+        <div className="shrink-0 px-5 py-4 lg:py-3 border-b border-white/10">
           <div className="text-lg font-bold tracking-tight">NirveonX</div>
           <div className="text-xs text-white/50">Internal ERP</div>
         </div>
-        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+        <nav className="no-scrollbar flex-1 min-h-0 overflow-y-auto py-2 px-2 space-y-0.5 lg:space-y-0">
           {items.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 lg:py-2 text-sm transition-colors ${
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 lg:py-1 text-sm transition-colors ${
                   isActive ? "bg-brand-600 text-white" : "text-white/70 hover:bg-white/10 hover:text-white"
                 }`
               }
@@ -74,7 +74,7 @@ export default function Sidebar({ open, onClose }) {
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-white/10 p-3 flex items-center gap-3">
+        <div className="shrink-0 border-t border-white/10 p-3 flex items-center gap-3">
           <Avatar user={user} size={9} />
           <div className="flex-1 min-w-0">
             <div className="text-sm font-medium truncate">{user?.name}</div>
