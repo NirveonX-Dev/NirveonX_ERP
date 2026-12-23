@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NirveonX ERP</string>
+    <string name="title_activity_main">NirveonX ERP</string>
+    <string name="package_name">one.nirveonx.erp</string>
+    <string name="custom_url_scheme">one.nirveonx.erp</string>
+</resources>

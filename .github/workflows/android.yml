@@ -1,0 +1,60 @@
+# Builds the Android app (APK) from client/. Download it from the run's
+# "Artifacts" section: Actions tab -> Android APK -> latest run.
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/android-app]
+    paths: ["client/**", ".github/workflows/android.yml"]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+
+      - name: Build the web app
+        run: |
+          if [ -f android/app/google-services.json ]; then
+            export VITE_NATIVE_PUSH=true
+          else
+            echo "::warning::client/android/app/google-services.json is missing - this APK has NO notifications."
+          fi
+          VITE_API_URL=https://nirveonx-erp.onrender.com/api npm run build
+          npx cap sync android
+
+      - name: Build the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12" ./gradlew assembleRelease -PversionCode=${{ github.run_number }}
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/NirveonX-ERP.apk"
+          else
+            echo "::warning::Signing secrets are not set - building a TEST APK that later builds cannot update."
+            ./gradlew assembleDebug -PversionCode=${{ github.run_number }}
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/NirveonX-ERP.apk"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NirveonX-ERP-apk
+          path: ${{ runner.temp }}/NirveonX-ERP.apk

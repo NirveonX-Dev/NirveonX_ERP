@@ -39,6 +39,9 @@ async function sendPushToUser(userId, { title, body, url = "/" }) {
     const response = await getMessaging(firebaseApp).sendEachForMulticast({
       tokens,
       notification: { title, body },
+      // data.url is what the Android app opens when the notification is tapped.
+      data: { url: String(url) },
+      android: { priority: "high", notification: { sound: "default" } },
       webpush: {
         fcmOptions: { link: url },
         notification: { icon: "/icon-192.png" },

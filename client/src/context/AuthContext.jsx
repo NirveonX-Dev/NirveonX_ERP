@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../lib/api";
-import { setupPushNotifications, teardownPushNotifications } from "../lib/firebase";
+import { setupPushNotifications, teardownPushNotifications } from "../lib/push";
 
 const AuthContext = createContext(null);
 
